@@ -35,11 +35,17 @@ static void put_utf8(Buf *b, unsigned c)
         s[0] = (char)(0xC0 | c >> 6);
         s[1] = (char)(0x80 | (c & 0x3F));
         buf_addn(b, s, 2);
-    } else {
+    } else if (c < 0x10000) {
         s[0] = (char)(0xE0 | c >> 12);
         s[1] = (char)(0x80 | ((c >> 6) & 0x3F));
         s[2] = (char)(0x80 | (c & 0x3F));
         buf_addn(b, s, 3);
+    } else {
+        s[0] = (char)(0xF0 | c >> 18);
+        s[1] = (char)(0x80 | ((c >> 12) & 0x3F));
+        s[2] = (char)(0x80 | ((c >> 6) & 0x3F));
+        s[3] = (char)(0x80 | (c & 0x3F));
+        buf_addn(b, s, 4);
     }
 }
 
@@ -61,9 +67,21 @@ static char *parse_string(Parser *ps)
             case 'u': {
                 unsigned v = 0;
                 for (int i = 0; i < 4; i++) {
-                    char h = *ps->p++;
-                    v = v * 16 + (unsigned)(h <= '9' ? h - '0' : (h | 0x20) - 'a' + 10);
+                    char h = *ps->p;
+                    int d;
+                    if (h >= '0' && h <= '9')
+                        d = h - '0';
+                    else if ((h | 0x20) >= 'a' && (h | 0x20) <= 'f')
+                        d = (h | 0x20) - 'a' + 10;
+                    else {
+                        fail(ps, "bad or short unicode escape");
+                        break;
+                    }
+                    v = v * 16 + (unsigned)d;
+                    ps->p++;
                 }
+                if (ps->failed)
+                    break;
                 put_utf8(&b, v);
                 break;
             }
