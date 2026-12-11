@@ -16,7 +16,7 @@ static uint32_t units[NUNITS];
 void mem_commit(uint32_t base, uint32_t size)
 {
     uint64_t start = base & ~0xfffull, end = ((uint64_t)base + size + 0xfff) & ~0xfffull;
-    if (!host_commit(MEM + start, end - start))
+    if (!host_commit(MEM_PTR(start), end - start))
         fatal("cannot commit guest memory 0x%x+0x%x", base, size);
 }
 
@@ -52,7 +52,7 @@ uint32_t region_alloc(uint32_t want_base, uint32_t size)
                 units[u + k] = UINT32_MAX;
             uint32_t base = REGION_LO + u * UNIT;
             mem_commit(base, n * UNIT);
-            memset(MEM + base, 0, (size_t)n * UNIT);
+            memset(MEM_PTR(base), 0, (size_t)n * UNIT);
             return base;
         }
         u += k;
@@ -191,7 +191,7 @@ uint32_t heap_alloc(uint32_t handle, uint32_t size, bool zero)
     if (fl->n) {
         p = fl->v[--fl->n];
         if (zero)
-            memset(MEM + p, 0, cap);
+            memset(MEM_PTR(p), 0, cap);
     } else {
         if (h->seg_end - h->seg_cur < cap + HDR) {
             uint32_t s = region_alloc(0, SEGMENT);
@@ -252,7 +252,7 @@ uint32_t heap_realloc(uint32_t handle, uint32_t p, uint32_t size, bool zero)
         return 0;
     if (cap && size <= cap) {
         if (zero && size > old)
-            memset(MEM + p + old, 0, size - old);
+            memset(MEM_PTR(p) + old, 0, size - old);
         WD(p - 16, size);
         return p;
     }
@@ -264,7 +264,7 @@ uint32_t heap_realloc(uint32_t handle, uint32_t p, uint32_t size, bool zero)
         copy = cap;
     if (!cap && copy > big_cap)
         copy = big_cap;
-    memcpy(MEM + q, MEM + p, copy);
+    memcpy(MEM_PTR(q), MEM_PTR(p), copy);
     heap_free(handle, p);
     return q;
 }
@@ -295,16 +295,16 @@ void guest_free(uint32_t p)
 uint32_t guest_strdup(const char *s)
 {
     uint32_t n = (uint32_t)strlen(s) + 1, p = guest_alloc(n);
-    memcpy(MEM + p, s, n);
+    memcpy(MEM_PTR(p), s, n);
     return p;
 }
 
 const char *gstr(uint32_t p)
 {
-    return p ? (const char *)(MEM + p) : "(null)";
+    return p ? (const char *)MEM_PTR(p) : "(null)";
 }
 
 void gstrcpy(uint32_t dst, const char *src)
 {
-    memcpy(MEM + dst, src, strlen(src) + 1);
+    memcpy(MEM_PTR(dst), src, strlen(src) + 1);
 }
