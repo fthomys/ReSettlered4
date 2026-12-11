@@ -49,14 +49,64 @@ static void put_utf8(Buf *b, unsigned c)
     }
 }
 
+static bool parse_hex4(Parser *ps, unsigned *out)
+{
+    unsigned value = 0;
+    for (int i = 0; i < 4; i++) {
+        char h = *ps->p;
+        int d;
+        if (h >= '0' && h <= '9')
+            d = h - '0';
+        else if ((h | 0x20) >= 'a' && (h | 0x20) <= 'f')
+            d = (h | 0x20) - 'a' + 10;
+        else {
+            fail(ps, "bad or short unicode escape");
+            return false;
+        }
+        value = value * 16 + (unsigned)d;
+        ps->p++;
+    }
+    *out = value;
+    return true;
+}
+
+static void parse_unicode_escape(Parser *ps, Buf *b)
+{
+    unsigned high, low;
+    if (!parse_hex4(ps, &high))
+        return;
+    if (high >= 0xd800 && high <= 0xdbff) {
+        if (ps->p[0] != '\\' || ps->p[1] != 'u') {
+            fail(ps, "expected a low unicode surrogate");
+            return;
+        }
+        ps->p += 2;
+        if (!parse_hex4(ps, &low))
+            return;
+        if (low < 0xdc00 || low > 0xdfff) {
+            fail(ps, "expected a low unicode surrogate");
+            return;
+        }
+        high = 0x10000 + ((high - 0xd800) << 10) + (low - 0xdc00);
+    } else if (high >= 0xdc00 && high <= 0xdfff) {
+        fail(ps, "unexpected low unicode surrogate");
+        return;
+    }
+    put_utf8(b, high);
+}
+
 static char *parse_string(Parser *ps)
 {
     Buf b = {0};
     buf_add(&b, "");
     ps->p++;
-    while (*ps->p && *ps->p != '"') {
+    while (!ps->failed && *ps->p && *ps->p != '"') {
         if (*ps->p == '\\') {
             ps->p++;
+            if (!*ps->p) {
+                fail(ps, "unterminated escape");
+                break;
+            }
             char c = *ps->p++;
             switch (c) {
             case 'n': buf_add(&b, "\n"); break;
@@ -64,37 +114,17 @@ static char *parse_string(Parser *ps)
             case 'r': buf_add(&b, "\r"); break;
             case 'b': buf_add(&b, "\b"); break;
             case 'f': buf_add(&b, "\f"); break;
-            case 'u': {
-                unsigned v = 0;
-                for (int i = 0; i < 4; i++) {
-                    char h = *ps->p;
-                    int d;
-                    if (h >= '0' && h <= '9')
-                        d = h - '0';
-                    else if ((h | 0x20) >= 'a' && (h | 0x20) <= 'f')
-                        d = (h | 0x20) - 'a' + 10;
-                    else {
-                        fail(ps, "bad or short unicode escape");
-                        break;
-                    }
-                    v = v * 16 + (unsigned)d;
-                    ps->p++;
-                }
-                if (ps->failed)
-                    break;
-                put_utf8(&b, v);
-                break;
-            }
+            case 'u': parse_unicode_escape(ps, &b); break;
             default: buf_addn(&b, &c, 1); break;
             }
         } else {
             buf_addn(&b, ps->p++, 1);
         }
     }
-    if (*ps->p != '"')
-        fail(ps, "unterminated string");
-    else
+    if (*ps->p == '"')
         ps->p++;
+    else
+        fail(ps, "unterminated string");
     return b.s;
 }
 
@@ -135,10 +165,12 @@ static Json *parse_value(Parser *ps)
                 }
                 key = parse_string(ps);
                 skip_ws(ps);
-                if (*ps->p++ != ':') {
+                if (ps->failed || *ps->p != ':') {
+                    free(key);
                     fail(ps, "expected ':'");
                     return j;
                 }
+                ps->p++;
             }
             add_item(j, key, parse_value(ps));
             if (ps->failed)

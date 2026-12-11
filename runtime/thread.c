@@ -15,7 +15,7 @@ typedef struct {
     CPU cpu;
     uint32_t *shadow, shadow_top;
     HostCoro *coro;
-    uint32_t id, stack, teb, start, param, exit_code;
+    uint32_t id, stack, teb, start, param;
     int suspend;
     /* what the thread waits for: a deadline (0: none) and a condition (NULL:
      * none); both missing means it only gave way */
@@ -164,12 +164,12 @@ static void thread_main(void *arg)
 _Noreturn void thread_exit(uint32_t code)
 {
     GThread *t = &threads[cur];
-    t->exit_code = code;
     t->done = true;
     nalive--;
     DEBUG("guest thread %u ended with %u", t->id, code);
     if (cur == 0)
         fatal("the main thread called ExitThread");
+    win_thread_exited(cur, code);
     region_free(t->stack);
     region_free(t->teb);
     t->stack = t->teb = 0;
@@ -191,8 +191,7 @@ int thread_create(uint32_t start, uint32_t param, uint32_t stack_size, bool susp
     if (i == MAX_THREADS)
         fatal("more than %d guest threads", MAX_THREADS);
     GThread *t = &threads[i];
-    /* a finished thread's slot is reused; its shadow stack is kept, its
-     * coroutine and the guest stack it no longer uses are freed */
+    /* A reused slot keeps its shadow stack, but needs a fresh host coroutine. */
     uint32_t *shadow = t->shadow ? t->shadow : calloc(SHADOW_MAX, sizeof *shadow);
     HostCoro *coro = t->coro;
     uint32_t stack = stack_size ? (stack_size + 0xffffu) & ~0xffffu : 0x100000u;
@@ -230,18 +229,6 @@ int thread_by_id(uint32_t id)
         if (threads[i].used && threads[i].id == id)
             return i;
     return -1;
-}
-
-bool thread_is(int index, uint32_t id)
-{
-    return index >= 0 && index < MAX_THREADS && threads[index].used && threads[index].id == id;
-}
-
-bool thread_done(int i, uint32_t *code)
-{
-    if (code)
-        *code = threads[i].exit_code;
-    return threads[i].done;
 }
 
 /* SuspendThread and ResumeThread: the previous suspend count */

@@ -1,5 +1,5 @@
 /* Guest memory: the 4 GiB reservation, regions and Win32 heaps. Heap lists live on the
- * host and only 8-byte headers in guest memory, so an overrun hurts the neighbour only. */
+ * host so guest writes cannot overwrite them. */
 #include <stdlib.h>
 #include <string.h>
 

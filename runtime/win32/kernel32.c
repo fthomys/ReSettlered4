@@ -538,8 +538,8 @@ typedef struct {
     FILE *f;                    /* H_FILE, H_MAPPING (its own stream) */
     char *host;                 /* H_FILE: host path */
     uint32_t size;              /* H_MAPPING */
-    int thread;                 /* H_THREAD: index in thread.c */
-    uint32_t thread_id;         /* H_THREAD: the thread that index held */
+    int thread;                 /* H_THREAD: scheduler slot, -1 after exit */
+    uint32_t exit_code;         /* H_THREAD: valid after exit */
     bool manual, signaled;      /* H_EVENT */
     uint32_t owner, count;      /* H_MUTEX: owning thread id and recursion */
     char **found;               /* H_FIND: matching names, host spelling */
@@ -628,18 +628,24 @@ static void k_ReleaseMutex(void)
     RET_STD(1, 1);
 }
 
-/* the thread a handle names: the pseudo handle -2 is the running one */
-static int thread_of(uint32_t h, const char *fn)
+static KObject *thread_handle(uint32_t h, const char *fn)
 {
-    if (h == 0xfffffffeu)
-        return thread_by_id(thread_current_id());
     KObject *o = handle_get(h);
     if (!o || o->type != H_THREAD)
         fatal("%s of 0x%08x, not a thread, called from 0x%08x", fn, h, RD(ESP));
-    if (!thread_is(o->thread, o->thread_id))
-        fatal("%s of thread %u, which has ended and whose slot was reused, called from 0x%08x", fn, o->thread_id,
-              RD(ESP));
-    return o->thread;
+    return o;
+}
+
+void win_thread_exited(int index, uint32_t code)
+{
+    /* Handles stay valid when the scheduler gives this slot to another thread. */
+    for (size_t i = 0; i < MAX_HANDLES; i++) {
+        KObject *o = &objects[i];
+        if (o->type == H_THREAD && o->thread == index) {
+            o->thread = -1;
+            o->exit_code = code;
+        }
+    }
 }
 
 /* CreateThread(security, stack size, start, param, flags, id *) */
@@ -651,7 +657,6 @@ static void k_CreateThread(void)
     int i = thread_create(ARG(2), ARG(3), ARG(1), flags & 0x4, &id);
     uint32_t h = handle_new(H_THREAD, NULL);
     handle_get(h)->thread = i;
-    handle_get(h)->thread_id = id;
     if (idp)
         WD(idp, id);
     RET_STD(6, h);
@@ -661,14 +666,30 @@ static void k_ExitThread(void) { thread_exit(ARG(0)); }
 
 static void k_GetExitCodeThread(void)
 {
-    uint32_t code;
-    bool done = thread_done(thread_of(ARG(0), "GetExitCodeThread"), &code);
-    WD(ARG(1), done ? code : 259);  /* STILL_ACTIVE */
+    uint32_t h = ARG(0), code = 259;  /* STILL_ACTIVE */
+    if (h != 0xfffffffeu) {
+        KObject *o = thread_handle(h, "GetExitCodeThread");
+        if (o->thread < 0)
+            code = o->exit_code;
+    }
+    WD(ARG(1), code);
     RET_STD(2, 1);
 }
 
-static void k_ResumeThread(void) { RET_STD(1, (uint32_t)thread_suspend(thread_of(ARG(0), "ResumeThread"), -1)); }
-static void k_SuspendThread(void) { RET_STD(1, (uint32_t)thread_suspend(thread_of(ARG(0), "SuspendThread"), 1)); }
+static void suspend_thread(int delta, const char *fn)
+{
+    uint32_t h = ARG(0);
+    int i = h == 0xfffffffeu ? thread_by_id(thread_current_id()) : thread_handle(h, fn)->thread;
+    if (i < 0) {
+        win_set_last_error(5);   /* ERROR_ACCESS_DENIED */
+        RET_STD(1, 0xffffffffu);
+        return;
+    }
+    RET_STD(1, (uint32_t)thread_suspend(i, delta));
+}
+
+static void k_ResumeThread(void) { suspend_thread(-1, "ResumeThread"); }
+static void k_SuspendThread(void) { suspend_thread(1, "SuspendThread"); }
 
 /* CreateEventA(security, manual reset, initially signaled, name) */
 static void k_CreateEventA(void)
@@ -710,10 +731,7 @@ static bool object_ready(uint32_t h)
     switch (o ? o->type : H_THREAD) {
     case H_EVENT: return o->signaled;
     case H_MUTEX: return !o->owner || o->owner == thread_current_id();
-    case H_THREAD:
-        if (o && !thread_is(o->thread, o->thread_id))
-            return true;        /* the thread the handle names has ended */
-        return thread_done(o ? o->thread : thread_by_id(thread_current_id()), NULL);
+    case H_THREAD: return o && o->thread < 0;
     default: fatal("wait on handle 0x%x of type %d", h, o->type);
     }
 }
@@ -835,7 +853,6 @@ static void k_DuplicateHandle(void)
     else if (src == 0xfffffffeu) {
         h = handle_new(H_THREAD, NULL);
         handle_get(h)->thread = thread_by_id(thread_current_id());
-        handle_get(h)->thread_id = thread_current_id();
     }
     else if (handle_get(src) && handle_get(src)->type == H_MUTEX)
         h = handle_new(H_MUTEX, handle_get(src)->name);
