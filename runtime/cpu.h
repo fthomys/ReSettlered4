@@ -14,6 +14,12 @@
 #define RT_DATA
 #endif
 
+#if __SIZEOF_POINTER__ == 4
+/* A 32-bit host has no room for the guest's 4 GiB: where it keeps each 64 KiB of them (mem.c) */
+extern uint8_t *rt_mem_pages[0x10000];
+static inline uint8_t *MEM_PTR(uint32_t a) { return rt_mem_pages[a >> 16] + (a & 0xffff); }
+#else
+
 /* Where the guest's 4 GiB live in the host's address space: 16 TiB up,
  * free on x86-64 and ARM64 hosts alike. */
 #define MEMBASE 0x100000000000ULL
@@ -26,6 +32,7 @@ static uint8_t *const rt_mem_tcc = (uint8_t *)MEMBASE;
 #endif
 /* The host address of a guest address */
 #define MEM_PTR(a) (MEM + (uint32_t)(a))
+#endif // __SIZEOF_POINTER__
 
 typedef union {
     uint32_t d;

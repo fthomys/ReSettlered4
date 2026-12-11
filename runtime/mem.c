@@ -1,4 +1,4 @@
-/* Guest memory: the 4 GiB reservation, regions and Win32 heaps. Heap lists live on the
+/* Guest memory: where the host keeps it, regions and Win32 heaps. Heap lists live on the
  * host so guest writes cannot overwrite them. */
 #include <stdlib.h>
 #include <string.h>
@@ -13,17 +13,57 @@
  * starts there, or UINT32_MAX inside a region */
 static uint32_t units[NUNITS];
 
+#ifndef MEMBASE
+uint8_t *rt_mem_pages[0x10000];
+
+/* in one piece of the host's memory, as a memcpy may run from one 64 KiB into the next */
+static void map_pages(uint32_t first, uint32_t last)
+{
+    for (uint32_t i = first; i < last; i++) {
+        if (rt_mem_pages[i]) {
+            fatal("overlapping guest reservation at 0x%x", i * UNIT);
+        }
+    }
+    uint8_t *p = host_reserve_any((uint64_t)(last - first) * UNIT);
+    if (!p) {
+        fatal("cannot reserve guest memory 0x%x+0x%x", first * UNIT, (last - first) * UNIT);
+    }
+    for (uint32_t i = first; i < last; i++) {
+        rt_mem_pages[i] = p + (size_t)(i - first) * UNIT;
+    }
+}
+#endif // MEMBASE
+
 void mem_commit(uint32_t base, uint32_t size)
 {
     uint64_t start = base & ~0xfffull, end = ((uint64_t)base + size + 0xfff) & ~0xfffull;
+#ifndef MEMBASE
+    uint32_t first = (uint32_t)(start / UNIT), last = (uint32_t)((end + UNIT - 1) / UNIT);
+    if (end > 0x100000000ULL || end <= start) {
+        fatal("invalid guest memory range 0x%x+0x%x", base, size);
+    }
+    if (!rt_mem_pages[first]) {
+        map_pages(first, last);
+    }
+    for (uint32_t i = first; i < last; i++) {
+        if (rt_mem_pages[i] != rt_mem_pages[first] + (size_t)(i - first) * UNIT) {
+            fatal("noncontiguous guest memory range 0x%x+0x%x", base, size);
+        }
+    }
+#endif // MEMBASE
     if (!host_commit(MEM_PTR(start), end - start))
         fatal("cannot commit guest memory 0x%x+0x%x", base, size);
 }
 
 void mem_init(void)
 {
+#ifndef MEMBASE
+    /* regions come and go, and a new one may cover where two others were */
+    map_pages(REGION_LO / UNIT, REGION_HI / UNIT);
+#else
     if (!host_reserve(MEM, 0x100000000ULL + 0x10000))
         fatal("cannot reserve the 4 GiB guest address space at 0x%llx", (unsigned long long)MEMBASE);
+#endif // MEMBASE
     /* the native function addresses are only ever called, but guest code
      * may read them (GetProcAddress results, data imports) */
     mem_commit(NATIVE_LO - 0x10000, 0u - (NATIVE_LO - 0x10000));
