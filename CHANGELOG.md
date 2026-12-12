@@ -4,6 +4,14 @@ What changed for players in each release, built from the commits between
 the release tags. The packages are on the
 [releases page](https://github.com/fthomys/ReSettlered4/releases).
 
+## v1.1.0 (2026-12-12)
+
+- The mouse wheel zooms the map. Each notch jumps one of six levels
+  from 50 to 200 %, and the spot under the pointer stays where it is.
+  The **Zoom in steps** switch on the Patches page turns this off: the
+  wheel then zooms as the original game does, in small steps around a
+  fixed point of the view.
+
 ## v1.0.8 (2026-12-12)
 
 - Backspace deletes characters in the save-game name field.
