@@ -4,6 +4,21 @@ What changed for players in each release, built from the commits between
 the release tags. The packages are on the
 [releases page](https://github.com/fthomys/ReSettlered4/releases).
 
+## v1.0.8 (2026-12-12)
+
+- Backspace deletes characters in the save-game name field.
+- Fullscreen defaults to the monitor's resolution. Custom resolutions
+  such as 1600x900 now apply during a running game. You can also choose
+  the game language in the in-game settings for the next start.
+- Use the arrow keys to scroll or hold the middle mouse button and drag.
+- The launcher and runtime handle UTF-8 paths, including game and data
+  folders with accented names. The launcher locks the data folder while
+  it is in use and checks writes during setup and updates.
+- RecompLauncher accepts the GOG offline installer in Easy Setup.
+- Windows releases add an ARM64 installer and a 32-bit x86 build.
+  The source can also be built for 32-bit ARM and older Windows versions
+  from Windows 95 to XP. See [docs/windows.md](docs/windows.md).
+
 ## v1.0.7 (2026-12-11)
 
 - A Dark Tribe mission unlocked by a win can be chosen in the mission
