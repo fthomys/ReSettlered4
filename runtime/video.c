@@ -604,6 +604,8 @@ static void post_text(const char *t)
     };
     while (*t) {
         Uint32 cp = SDL_StepUTF8(&t, NULL);
+        if (cp == '\b')
+            continue;
         if (cp < 0x80 || (cp >= 0xa0 && cp <= 0xff)) {
             window_char((uint8_t)cp);
             continue;
@@ -709,8 +711,12 @@ void video_pump(void)
         case SDL_EVENT_KEY_UP: {
             bool ext;
             int vk = virtual_key(&e.key, &ext);
+            bool down = e.type == SDL_EVENT_KEY_DOWN;
             if (vk)
-                window_key(vk, pc_scancode(e.key.scancode), ext, e.type == SDL_EVENT_KEY_DOWN, e.key.repeat);
+                window_key(vk, pc_scancode(e.key.scancode), ext, down, e.key.repeat);
+            /* SDL text input can omit Backspace, but Windows sends WM_CHAR for it. */
+            if (down && vk == '\b')
+                window_char('\b');
             break;
         }
         case SDL_EVENT_TEXT_INPUT:

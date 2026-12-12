@@ -319,8 +319,10 @@ the latest position, as Windows does. The game's window stays hidden until Direc
 fullscreen `SetDisplayMode` makes it cover the screen and shows it
 (`window_cover_screen`), as the real DirectDraw does. Keys become
 `WM_KEYDOWN`/`WM_KEYUP` (`WM_SYSKEY*` with Alt) with Windows virtual key
-codes and scan codes, typed text `WM_CHAR` in code page 1252; they go to
-the main window, since the game's window is never activated.
+codes and scan codes. Typed text becomes `WM_CHAR` in code page 1252.
+Each Backspace press or repeat also sends `WM_CHAR` (0x08) so the game's
+text fields can delete a character. These messages go to the main window,
+since the game's window is never activated.
 `GetKeyState` and `GetAsyncKeyState` read one key table that the mouse
 buttons share. `GetCursorPos`, `SetCursorPos` and `ClipCursor` work on
 the pointer position (`SetCursorPos` also moves the host pointer, which
