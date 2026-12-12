@@ -86,6 +86,10 @@ static const char *const texts[T_COUNT] = {
     [T_PATCH_SKIP_INTRO] = "Intro überspringen",
     [T_PATCH_SKIP_INTRO_HINT] = "Keine Logos von Ubisoft und Blue Byte, kein Vorspann: "
         "Das Spiel startet im Hauptmenü.",
+    [T_PATCH_WHEEL_ZOOM] = "Zoom in Stufen",
+    [T_PATCH_WHEEL_ZOOM_HINT] = "Das Mausrad zoomt die Karte in sechs Stufen von 50 bis "
+        "200 %, um den Zeiger herum. Das Original zoomt in kleinen Schritten um einen "
+        "festen Punkt der Ansicht.",
     [T_TOOLS_TEXT] = "Spielordner, Übersetzung und die Ordner von ReSettlered IV.",
     [T_CHANGE_FOLDER] = "Anderen Spielordner wählen…",
     [T_UNPACK_INSTALLER] = "GOG-Installer entpacken…",

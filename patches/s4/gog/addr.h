@@ -33,6 +33,23 @@
 #define HOOK_DRAG_RELEASE 004c8762       /* the pointer back to the press point */
 #define DRAG_DONE 0x4ca47du              /* the handler's common exit */
 
+/* the map handler's zoom, thiscall (steps), ret 4: the triangle size grows or shrinks by
+ * 20000 (16.16 pixels) a step within 14 and 72 pixels, the camera with it */
+#define FN_ZOOM_IN 004ca6c0
+#define FN_ZOOM_OUT 004ca7c0
+/* where the wheel's case (event 0xe, WM_MOUSEWHEEL) returns from them: 5 steps a notch */
+#define WHEEL_IN_RET 0x4c869fu
+#define WHEEL_IN_SHIFT_RET 0x4c86bdu
+#define WHEEL_OUT_RET 0x4c86e7u
+#define WHEEL_STEPS 5
+#define NORMAL_TRIANGLE 0x180000         /* 24 pixels, the size a game starts with */
+/* the map handler: camera in pixels of the current zoom, triangle size in 16.16 pixels */
+#define MAP_CAMERA_X 0x34u
+#define MAP_CAMERA_Y 0x38u
+#define MAP_TRIANGLE 0x3cu
+/* GfxEngine's IGfxEngine::SetWidthOfLeftGuiBorder value: the map is drawn from there */
+#define GFX_LEFT_BORDER 0x18c39028u
+
 /* the startup path's block that queues the Ubisoft logo, the Blue Byte logo and S4.bik;
  * the main menu is queued after it, where the game goes when its video flag is off */
 #define HOOK_QUEUE_VIDEOS 004eb2d4

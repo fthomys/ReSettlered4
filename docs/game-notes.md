@@ -433,7 +433,7 @@ large function around 0x4c7c70 to 0x4ca47d, cases by event):
    is in ECX, ESI, client pixels), 0x4c83b2 adds it to the camera
    position `[ebx+0x34]`, `[ebx+0x38]` (screen pixels at the normal
    zoom) and `f_004ca8c0` clamps it to the map and hands it to
-   `IGfxEngine::SetScrollOffsets` (0x5c1140); from 0x4c83cc the pointer
+   `IGfxEngine::SetScrollOffsets` (import 0x5c1144); from 0x4c83cc the pointer
    goes back to the middle (`SetCursorPos` at 0x4c840f). So `SetCursorPos`
    must move the real pointer.
 5. Released while scrolling (0x4c8740): scroll mode off,
@@ -448,6 +448,39 @@ The `drag_board` patch keeps steps 1, 2 and the scroll mode but skips
 the freezing and the jumps of the pointer (from 0x4c82dc, 0x4c83cc and
 0x4c8762 to the handler's exit 0x4ca47d) and sets the distance in step 4
 from the pointer's last position, so the map follows the pointer.
+
+Zoom of the main view, in the same handler (`this` in EBX or ECX):
+
+| What | Where |
+|---|---|
+| Triangle size, 16.16 pixels; 0x180000 (24) when a game starts | `[this+0x3c]` |
+| Camera, pixels at the current zoom | `[this+0x34]`, `[this+0x38]` |
+| Zoom in, thiscall (steps), ret 4: size + steps * 20000, at most 0x480000 (72) | `f_004ca6c0` |
+| Zoom out, the same: size - steps * 20000, at least 0xe0000 (14) | `f_004ca7c0` |
+| Clamp the camera to the map, then `SetTriangleSize` (import 0x5c1140) and `SetScrollOffsets` | `f_004ca8c0` |
+
+- Both zoom functions scale the camera by new size / old size, call
+  `f_004ca8c0` and send message 0x25d with (size - 14 px) * 2.63e-5 (0
+  to 100 over the game's range), which 0x4bc32b passes to the scripts as
+  callback 0xf (`ZOOM_FACTOR_CHANGED`).
+- `EventEngine`'s window procedure turns `WM_MOUSEWHEEL` (0x20a) into
+  event 0xe (0x18401180). The map handler's case for it (0x4c865f)
+  ignores it while the byte `[this+0x1e]` is set, else calls zoom in
+  (away from the player) or out with 5 steps per notch of 120; the calls
+  return to 0x4c869f (in, Shift held), 0x4c86bd (in) and 0x4c86e7 (out).
+- Mouse moves (event 0xb) call them too, with a quarter of the vertical
+  distance from `[this+0xa4]` as steps (0x4c80e0, 0x4c810d); in which
+  mode is not known.
+- Event 0x1b (0x4c7c0e) sets the size from the event's value.
+- `f_004ca8c0` sets the scroll offsets to the camera minus a third of
+  `GetOutputWidth` and half of `GetOutputHeight`. The view starts at
+  GfxEngine's left GUI border (`SetWidthOfLeftGuiBorder`, value at
+  0x18c39028; 212 with the side panel), so a screen point x, y lies at
+  camera + (x - border - width / 3, y - height / 2).
+- `GetCurrentZoomFactor` (0x18c07710) returns the size / 24 pixels
+  (0x18c39060); `SetTriangleSize` (0x18c05160) takes 2 to 190 pixels.
+- At 12 pixels (50 %) the view draws correctly at 1920x1080, landscape
+  and objects, in software.
 
 Mouse and key events go through a state machine (`f_0059bab0`, this in
 ECX, the event code and a pointer to its parameter on the stack):
@@ -1119,7 +1152,8 @@ off, by logging every Direct3D call while drawing nothing:
   buffer with the `Blt` at 0x18c04632. While the map scrolls, the same
   `Blt` also copies that surface onto itself, moved by the scroll.
 - The magnifier buttons under the resource panel zoom only the small
-  view below them; no zoom of the main view was found.
+  view below them (`SetCameraTriangleSize`). The main view zooms with
+  the wheel (Window: zoom of the main view).
 - With the landscape in hardware and the objects in software (the game
   sets this itself when the landscape is switched back to hardware in
   the options), the objects are drawn into that same 3D surface after

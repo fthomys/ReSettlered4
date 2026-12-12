@@ -247,6 +247,8 @@ void window_scroll_keys(void);
  * false when a window procedure left through an exception */
 bool window_cover_screen(uint32_t hwnd, int w, int h);
 void window_mouse_button(int button, bool down);
+/* wheel notches, positive away from the player */
+void window_mouse_wheel(int notches);
 void window_cursor(int *x, int *y);
 extern const NativeExport dbghelp_exports[];
 
@@ -323,6 +325,7 @@ void video_window_icon(struct SDL_Window *w);
 /* --click MS:X,Y: a scripted left click for tests, in display mode pixels */
 void video_add_click(unsigned ms, int x, int y);
 void video_add_drag(unsigned ms, int x, int y, int dx, int dy);
+void video_add_wheel(unsigned ms, int x, int y, int notches);
 /* --type MS:TEXT: scripted typing for tests, '|' is Enter */
 void video_add_typing(unsigned ms, const char *text);
 

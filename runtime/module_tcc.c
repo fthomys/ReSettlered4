@@ -42,6 +42,7 @@ static const struct {
     S(discord_scene) S(gstr)
     S(render_on_gpu) S(ddraw_gpu_outline) S(vfs_lookup) S(vfs_lookup_game) S(vfs_write_path) S(vfs_delete)
     S(settings_set) S(guest_alloc) S(guest_free) S(guest_call) S(rt_build_line) S(video_game_menu) S(video_display_modes) S(video_mode_size) S(video_show_as_chosen) S(video_desktop_size)
+    S(window_cursor)
     /* C library, as declared in runtime/tcclibc */
     S(memcpy) S(memmove) S(memset) S(memcmp) S(strlen) S(strcmp) S(strstr) S(strchr) S(atoi) S(snprintf)
     S(fopen) S(fread) S(fwrite) S(fclose)

@@ -12,6 +12,7 @@ typedef enum {
     P_KEYBOARD_SCROLL,
     P_MIDDLE_SCROLL,
     P_SKIP_INTRO,
+    P_WHEEL_ZOOM,
     P_COUNT
 } PatchId;
 
@@ -48,6 +49,9 @@ static const PatchDef patch_defs[P_COUNT] = {
     /* none of the startup videos (both logos and S4.bik), straight to the
      * main menu (patches/s4/intro.c) */
     [P_SKIP_INTRO] = {"skip_intro", 0, PATCH_COMFORT, true},
+    /* the game's wheel zoom in fixed levels from 50 to 200 %, around the pointer
+     * (patches/s4/zoom.c) */
+    [P_WHEEL_ZOOM] = {"wheel_zoom", 1, PATCH_COMFORT},
 };
 
 /* The chosen size (0, the game's own mode) and how it is shown (patches/s4/display.c,

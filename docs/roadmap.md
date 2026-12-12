@@ -177,6 +177,10 @@ card is usable or `software_render` is on.
       buttons) looked at
 - [x] Scrolling with the keyboard and the middle button
   - [ ] The arrow keys and the middle button with the game
+- [x] Wheel zoom: `WM_MOUSEWHEEL` reaches the game, whose own zoom
+      `wheel_zoom` puts in six levels from 50 to 200 % around the pointer
+  - [ ] The zoom on the graphics card, in a window and fullscreen; clicks,
+        building and the selection frame while zoomed
 - [ ] Maybe a language choice inside the game, as a patch
 - [ ] Raise the settler cap with an optional patch. A player reports that
       new residences stop producing settlers late in the game.

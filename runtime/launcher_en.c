@@ -85,6 +85,10 @@ static const char *const texts[T_COUNT] = {
     [T_PATCH_SKIP_INTRO] = "Skip intro",
     [T_PATCH_SKIP_INTRO_HINT] = "No Ubisoft or Blue Byte logo and no opening cinematic: "
         "the game starts in the main menu.",
+    [T_PATCH_WHEEL_ZOOM] = "Zoom in steps",
+    [T_PATCH_WHEEL_ZOOM_HINT] = "The mouse wheel zooms the map in six steps from 50 to "
+        "200 %, around the pointer. The original zooms in small steps around a "
+        "fixed point of the view.",
     [T_TOOLS_TEXT] = "The game folder, the translation and ReSettlered IV's folders.",
     [T_CHANGE_FOLDER] = "Choose another game folder…",
     [T_UNPACK_INSTALLER] = "Unpack a GOG installer…",

@@ -6,3 +6,4 @@
 - [window tests](feedback-window-tests.md): second monitor, no focus, no SendInput while the owner plays
 - [test briefly](feedback-testing.md): build and check once, the owner tests the rest and reports
 - [German texts by hand](feedback-german-texts.md): every launcher text also in launcher_de.c, no Crowdin here
+- [wheel zoom in steps](decision-wheel-zoom.md): fixed levels around the pointer; gliding was tried and rejected

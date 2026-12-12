@@ -503,9 +503,41 @@ static void run_drags(void)
     }
 }
 
+/* --wheel MS:X,Y:N: the pointer to X,Y, then N notches of the wheel */
+typedef struct {
+    unsigned ms;
+    int x, y, notches;
+    bool done;
+} Wheel;
+
+static Wheel wheels[MAX_CLICKS];
+static int nwheels;
+
+void video_add_wheel(unsigned ms, int x, int y, int notches)
+{
+    if (nwheels == MAX_CLICKS)
+        fatal("more than %d --wheel options", MAX_CLICKS);
+    wheels[nwheels++] = (Wheel){ms, x, y, notches, false};
+}
+
+static void run_wheels(void)
+{
+    uint64_t now = SDL_GetTicks();
+    for (int i = 0; i < nwheels; i++) {
+        Wheel *w = &wheels[i];
+        if (!w->done && now >= w->ms) {
+            rt_log("--wheel %u:%d,%d:%d", w->ms, w->x, w->y, w->notches);
+            window_mouse_move(w->x, w->y);
+            window_mouse_wheel(w->notches);
+            w->done = true;
+        }
+    }
+}
+
 static void run_clicks(void)
 {
     run_drags();
+    run_wheels();
     uint64_t now = SDL_GetTicks();
     for (int i = 0; i < nclicks; i++) {
         Click *c = &clicks[i];
@@ -734,6 +766,17 @@ void video_pump(void)
             SDL_ConvertEventToRenderCoordinates(renderer, &e);
             window_mouse_move(clamp_i((int)e.button.x, mode_w), clamp_i((int)e.button.y, mode_h));
             window_mouse_button(b, e.type == SDL_EVENT_MOUSE_BUTTON_DOWN);
+            break;
+        }
+        case SDL_EVENT_MOUSE_WHEEL: {
+            /* whole notches; touchpads deliver fractions */
+            static float acc;
+            acc += e.wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? -e.wheel.y : e.wheel.y;
+            int notches = (int)acc;
+            if (notches) {
+                acc -= (float)notches;
+                window_mouse_wheel(notches);
+            }
             break;
         }
         default:
