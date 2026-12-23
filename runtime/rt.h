@@ -322,6 +322,10 @@ bool video_has_window_modes(void);
  * drag holds the left button instead of scrolling the map */
 void video_gui_test(bool (*on_gui)(int x, int y));
 bool video_on_gui(int x, int y);
+/* patches/s4/speed.c tells the game's speed value (1 to 3 by the number pad), -1 while no map
+ * runs, for Android's speed button */
+void video_speed_source(int (*speed)(void));
+int video_game_speed(void);
 /* show a frame of RGB565 pixels from guest memory */
 void video_present_rgb565(uint32_t pixels, int pitch, int w, int h);
 /* show a frame the card drew (the Direct3D path) */

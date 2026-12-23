@@ -28,5 +28,14 @@ bool android_run(const char *const *args, void (*progress)(const char *), char *
 float android_keyboard_cover(void);
 /* a camera cutout's strips at the window's edges, in its pixels (Android 11 and later) */
 void android_cutout(int *left, int *top, int *right, int *bottom);
+/* a touch held this long is a right click; on the speed button, F12 */
+#define HOLD_MS 450
 void android_cancel_touch(void);
 void android_touch(SDL_Window *window, const SDL_TouchFingerEvent *f, int w, int h);
+/* the speed button (hud.c): drawn in window pixels left of and below right, top, the frame's top
+ * right corner, for a speed of 0 or more; a finger it takes reaches neither the game nor touch.c */
+void android_hud_draw(SDL_Window *w, SDL_Renderer *r, int speed, float right, float top);
+bool android_hud_touch(const SDL_TouchFingerEvent *f);
+void android_hud_cancel(void);
+/* before another page attaches ui.c to the game's window */
+void android_hud_detach(void);

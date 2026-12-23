@@ -17,6 +17,9 @@ typedef enum {
     P_PANEL_SCROLL,
     P_MAP_UNDER_PANEL,
     P_SHARP_SCALING,
+#ifdef __ANDROID__
+    P_SPEED_BUTTON,
+#endif
     P_COUNT
 } PatchId;
 
@@ -70,6 +73,11 @@ static const PatchDef patch_defs[P_COUNT] = {
      * source pixel the same size, blended only along its edges; off, nearest neighbour
      * (runtime/win32/ddraw.c) */
     [P_SHARP_SCALING] = {"sharp_scaling", 1, PATCH_COMFORT},
+#ifdef __ANDROID__
+    /* a button over the map's top right corner presses the game's speed keys and F12
+     * (android/app/hud.c, patches/s4/speed.c) */
+    [P_SPEED_BUTTON] = {"speed_button", 1, PATCH_COMFORT},
+#endif
 };
 
 /* The chosen size (0, the game's own mode) and how it is shown (patches/s4/display.c,

@@ -53,6 +53,12 @@ void ui_begin(void);
 /* true when the frame handled input, so the next one should follow at once
  * to show what it changed */
 bool ui_end(void);
+/* a frame of widgets over a picture already drawn (Android's speed button over the game):
+ * nothing cleared or presented, the pointer's shape left alone */
+void ui_layer_begin(void);
+void ui_layer_end(void);
+/* a window pixel in design pixels, which may lie outside the 800x600 design */
+void ui_design_point(float px, float py, float *x, float *y);
 /* k was pressed since the last frame, and no focused button took it */
 bool ui_key(SDL_Keycode k);
 /* for test scripts: a click at x, y (design pixels), a key, and a

@@ -27,7 +27,7 @@ set_target_properties(translate PROPERTIES OUTPUT_NAME librecomp.so
 target_link_libraries(translate PRIVATE recompiler m)
 
 set(TCC "${REPO}/runtime/libtcc/libtcc.c")
-add_library(main SHARED switch.S android.c touch.c ${RT} ${DECODERS} ${TCC} "${S4R_BUILD}/icon.c" "${S4R_BUILD}/fonts.c")
+add_library(main SHARED switch.S android.c touch.c hud.c ${RT} ${DECODERS} ${TCC} "${S4R_BUILD}/icon.c" "${S4R_BUILD}/fonts.c")
 add_dependencies(main translate)
 target_include_directories(main PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${REPO}/runtime" "${S4R_BUILD}"
     "${REPO}/third_party/stb" "${REPO}/third_party/tinycc")

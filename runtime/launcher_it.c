@@ -137,6 +137,12 @@ static const char *const texts[T_COUNT] = {
     [T_PATCH_SHARP_SCALING_HINT] = "Oltre il 100 %, ogni pixel dell'interfaccia cresce allo "
         "stesso modo, sfumato solo dove due pixel si toccano. Se disattivato, alcune righe "
         "e colonne si raddoppiano e altre no.",
+    [T_PATCH_SPEED_BUTTON] = "Pulsante velocità",
+    [T_PATCH_SPEED_BUTTON_HINT] = "Un pulsante in alto a destra sulla mappa, solo in partita. "
+        "Un tocco passa tra le velocità 1x, 1,5x e 2x (l'1, il 2 e il 3 del tastierino numerico); "
+        "tenendolo premuto e rilasciandolo il gioco avanza di un minuto (F12).",
+    [T_HUD_SPEED] = "Velocità %sx",
+    [T_HUD_JUMP] = "+1 minuto",
     [T_TOOLS_TEXT] = "La cartella del gioco, la traduzione e le cartelle di ReSettlered IV.",
     [T_CHANGE_FOLDER] = "Scegli un'altra cartella del gioco…",
     [T_UNPACK_INSTALLER] = "Estrai un installer GOG…",

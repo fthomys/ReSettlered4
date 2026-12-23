@@ -176,6 +176,8 @@ const char *tr(Text t)
     return language->texts[t] ? language->texts[t] : language_en.texts[t];
 }
 
+bool tr_decimal_comma(void) { return language->decimal_comma; }
+
 static const Language *language_by_code(const char *code)
 {
     for (int i = 0; i < NLANGUAGES; i++)
@@ -1744,6 +1746,9 @@ static const struct {
     {P_WHOLE_PANEL, T_PATCH_WHOLE_PANEL, T_PATCH_WHOLE_PANEL_HINT},
     {P_MAP_UNDER_PANEL, T_PATCH_MAP_UNDER_PANEL, T_PATCH_MAP_UNDER_PANEL_HINT},
     {P_SHARP_SCALING, T_PATCH_SHARP_SCALING, T_PATCH_SHARP_SCALING_HINT},
+#ifdef __ANDROID__
+    {P_SPEED_BUTTON, T_PATCH_SPEED_BUTTON, T_PATCH_SPEED_BUTTON_HINT},
+#endif
 };
 #define NPATCHES ((int)(sizeof patch_list / sizeof patch_list[0]))
 

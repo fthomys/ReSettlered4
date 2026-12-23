@@ -95,7 +95,9 @@
   right one.
 - On Android a pinch zooms the map without steps, in the game's own zoom
   steps, and tapping a text field such as a save's name opens the
-  keyboard, with the picture moved up so the field stays in sight.
+  keyboard, with the picture moved up so the field stays in sight. A
+  button at the top right of the map switches the game speed and, held,
+  jumps a minute ahead, as the number pad and F12 do on a PC.
 - Skip intro starts the game in the main menu, without the logos and the
   opening film.
 - With a patch off, that part plays as in the original. The switches are

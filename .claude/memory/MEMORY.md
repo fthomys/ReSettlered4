@@ -15,3 +15,4 @@
 - [Discord button](decision-discord-button.md): Join Discord under GitHub; Update gets its own row under it in the game look; short labels for 161 px buttons
 - [Android display](decision-android-display.md): screen-filling sizes only, no display modes, picture beside the camera cutout
 - [Android touch](decision-android-touch.md): tap then touch-and-drag draws a selection frame (issue 17); drags on the GUI hold the left button
+- [speed button](decision-speed-button.md): one overlay button like ReSettlered II's, only in a map, Android only; tap steps the speed, hold is F12 (issue 19)

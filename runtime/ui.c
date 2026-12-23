@@ -1150,3 +1150,27 @@ bool ui_end(void)
     nkeys = 0;
     return again;
 }
+
+void ui_layer_begin(void)
+{
+    nbuttons = 0;
+    over_button = false;
+    blocked = false;
+    disabled = false;
+    ink = false;
+}
+
+void ui_layer_end(void)
+{
+    flush();
+    released = false;
+    consumed = false;
+    activated = -1;
+    nkeys = 0;
+}
+
+void ui_design_point(float px, float py, float *x, float *y)
+{
+    *x = (px - ox) / scale;
+    *y = (py - oy) / scale;
+}

@@ -120,6 +120,8 @@
 #define MAP_HANDLER 0xa32a04u            /* the map handler while a map runs, 0 in the menus; its options: */
 #define OPT_MODE 0xe8u
 #define OPT_LANDSCAPE 0xf8u
+/* the game speed the number pad's 1 to 3 set (docs/game-notes.md, Game speed) */
+#define GAME_SPEED 0x652250u
 #define GAME_LANGUAGE 0x7b8d48u          /* 1 German */
 #define SCREENMODE 0x7b8d88u             /* the GameSettings value Screenmode */
 #define FN_SAVE_SETTINGS 0x4bf870u       /* writes Config\GameSettings.cfg, no arguments */

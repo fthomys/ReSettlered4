@@ -20,6 +20,8 @@ add what a commit leaves open. Measurements are in
 - [x] The graphics panel's sizes fill the screen, the display mode is left out, and a size saved before becomes the row of the nearest height
 - [x] The picture stays beside a camera cutout (Android 11 and later)
 - [x] Tap, then touch again and drag draws a selection frame (issue 17); a drag on the GUI holds the left button
+- [x] A [speed button](android.md#controls) over the map steps through the game speeds and jumps a minute ahead (issue 19)
+- [ ] What the value 2 at +0x290 of the game object at 0x7b65c0 means, while the speed keys do nothing
 - [ ] Move the picture above the keyboard on Android 10 too (no IME insets there)
 - [x] Updates between signed CI builds, signed as in ReSettlered II
 - [ ] LAN play on Android

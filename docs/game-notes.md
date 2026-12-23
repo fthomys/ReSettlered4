@@ -486,7 +486,7 @@ Zoom of the main view, in the same handler (`this` in EBX or ECX):
   press point, puts the middle of the screen (half of `GetOutputWidth`
   and `GetOutputHeight`) in `[this+0xa0]`, `[this+0xa4]`, moves the
   pointer there and sets the byte `[this+0xab]`. Each mouse move (event
-  0xb, 0x4c80a7) then takes the pointer's height above or below that
+  5, 0x4c80a7) then takes the pointer's height above or below that
   middle (`GetCursorPos`), zooms out (lower) or in (higher) by a quarter
   of it in steps (0x4c80e0, 0x4c810d) and puts the pointer back
   (`SetCursorPos`). Releasing either button (0x4c7e70, 0x4c8705) clears
@@ -778,6 +778,36 @@ installation..." and "Installation check: %s!") runs the Lua script
 `LuaCheckFiles`, and compares a checksum of `Gfx\34.gil` with
 0x4dbfc203 (0x4e19c2). Where it is called from is not known yet; it did
 not run when starting campaign missions.
+
+#### Game speed
+
+EventEngine's window procedure makes event 0xb from `WM_KEYDOWN`, with
+the virtual key at +8 and Shift (4), Ctrl (8), Alt (0x10) at +0xc. The
+map handler's case for it (0x4c91a1) switches on the key minus 8, byte
+table 0x4ca614, jump table 0x4ca5c8; other keys go on at 0x4c92a8.
+
+| Key | Case | What |
+|---|---|---|
+| Number pad 1 to 3 (VK 0x61 to 0x63) | 0x4c940e | the key minus 0x60 to the speed, dword 0x652250. Number pad 4 to 6 too while the byte `[handler+0xda]` is set. Nothing while the object at 0x7b65c0 is missing or its dword +0x290 is 2 (written at 0x4cc8de; its meaning is not known yet) |
+| F12 (VK 0x7b) | 0x4c91bf | sets the byte `[handler+0x1c]` |
+
+The map's frame, `f_004c54a0` (the handler in ESI):
+
+- A map starts at speed 1 (0x4c49df). The time between two ticks of
+  the game's logic is 71 ms (0x47) at 1, 47 ms (0x2f) at 2 and
+  71 / (speed - 1) ms above, 35 at 3: 1, 1.5 and 2 times as fast. At
+  speed 0 the frame skips the logic (0x4c5b6f); 0x63 is set back to 0
+  (0x4c54e4).
+- With `[handler+0x1c]` set, the ticks (`GameRun::Run`, 0x4e5030, called
+  at 0x4c5a4b) follow each other without drawing until 840 (0x348,
+  0x4c5a73) have run, about a minute, or `[handler+0x84]` is set. Then
+  the frame is drawn and the byte cleared (0x4c5b02). The Readme calls
+  this the one-minute jump.
+- The chat line `!incubation2` (event 0x26, compared from 0x4c8e68)
+  flips `[handler+0xda]` and shows "Cheats activated!" (0x652378) or
+  "Cheats deactivated!" (0x65238c); not while `[handler+0x84]` is set.
+
+The digits 0 to 9 (0x4c9949) select groups and do not touch the speed.
 
 #### Menu text
 

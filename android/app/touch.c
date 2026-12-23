@@ -81,7 +81,7 @@ void android_touch(SDL_Window *window, const SDL_TouchFingerEvent *f, int w, int
         if (touch.dragging)
             release_drag();
         else if (!touch.ignore) {
-            int button = f->timestamp - touch.down >= SDL_MS_TO_NS(450) ? 1 : 0;
+            int button = f->timestamp - touch.down >= SDL_MS_TO_NS(HOLD_MS) ? 1 : 0;
             window_mouse_button(button, true);
             window_mouse_button(button, false);
             /* a double tap stays two clicks; only a single tap starts the gesture */

@@ -108,6 +108,10 @@ typedef enum {
     T_PATCH_MAP_UNDER_PANEL_HINT,
     T_PATCH_SHARP_SCALING,
     T_PATCH_SHARP_SCALING_HINT,
+    T_PATCH_SPEED_BUTTON,
+    T_PATCH_SPEED_BUTTON_HINT,
+    T_HUD_SPEED,            /* %s: the factor, "1", "1.5" or "2" */
+    T_HUD_JUMP,
     T_TOOLS_TEXT,
     T_CHANGE_FOLDER,
     T_UNPACK_INSTALLER,
@@ -158,6 +162,8 @@ extern const Language language_en, language_de, language_it;
 
 bool launcher_is_game_folder(const char *dir);
 const char *tr(Text t);
+/* the language writes 1,5 for 1.5 */
+bool tr_decimal_comma(void);
 
 /* s4pics.c: the menu pictures of the player's copy (docs/game-notes.md,
  * Menu pictures), as ARGB with alpha 0 where the game draws other pictures */

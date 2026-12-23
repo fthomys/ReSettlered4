@@ -140,6 +140,12 @@ static const char *const texts[T_COUNT] = {
     [T_PATCH_SHARP_SCALING_HINT] = "Ist die Oberfläche größer als 100 %, wird jedes Pixel "
         "gleich groß, weich nur dort, wo zwei Pixel aneinanderstoßen. Aus verdoppeln sich manche "
         "Zeilen und Spalten und andere nicht.",
+    [T_PATCH_SPEED_BUTTON] = "Tempo-Knopf",
+    [T_PATCH_SPEED_BUTTON_HINT] = "Ein Knopf oben rechts über der Karte, nur im Spiel. Tippen "
+        "schaltet das Spieltempo 1x, 1,5x und 2x weiter (die 1, 2 und 3 des Ziffernblocks); "
+        "Halten und Loslassen springt eine Minute vor (F12).",
+    [T_HUD_SPEED] = "Tempo %sx",
+    [T_HUD_JUMP] = "+1 Minute",
     [T_TOOLS_TEXT] = "Spielordner, Übersetzung und die Ordner von ReSettlered IV.",
     [T_CHANGE_FOLDER] = "Anderen Spielordner wählen…",
     [T_UNPACK_INSTALLER] = "GOG-Installer entpacken…",

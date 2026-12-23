@@ -135,6 +135,12 @@ static const char *const texts[T_COUNT] = {
     [T_PATCH_SHARP_SCALING_HINT] = "Above 100 %, every pixel of the interface grows by the "
         "same amount, softened only where two pixels meet. Off, some rows and columns "
         "are doubled and others are not.",
+    [T_PATCH_SPEED_BUTTON] = "Speed button",
+    [T_PATCH_SPEED_BUTTON_HINT] = "A button at the top right of the map, in a game only. A tap "
+        "steps through the game speeds 1x, 1.5x and 2x (the number pad's 1, 2 and 3); holding it "
+        "and letting go jumps one minute ahead (F12).",
+    [T_HUD_SPEED] = "Speed %sx",
+    [T_HUD_JUMP] = "+1 minute",
     [T_TOOLS_TEXT] = "The game folder, the translation and ReSettlered IV's folders.",
     [T_CHANGE_FOLDER] = "Choose another game folder…",
     [T_UNPACK_INSTALLER] = "Unpack a GOG installer…",

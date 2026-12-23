@@ -17,7 +17,17 @@ What is still open is in the [roadmap](roadmap.md#android-experimental).
 | Tap a text field (save name, player name, chat) | Open the keyboard; tap the field again if it was closed |
 | Enter on the keyboard | Take the text (the save name saves) and close the keyboard |
 | Touch with a third finger | Show or hide the keyboard anywhere |
+| Tap the speed button | The next game speed, 1x, 1.5x, 2x and 1x again: the number pad's 1, 2 and 3 |
+| Hold the speed button for at least 450 ms and release | One minute ahead, F12; the button says so once held long enough |
 | Android Back | Escape; with the keyboard open, close it |
+
+The speed button (**Speed button**, `speed_button`, on by default, only
+on Android) sits half transparent at the top right of the map while a
+map runs, and is gone in the menus and while a text field has the
+keyboard. It shows the game's speed and presses the game's own keys, so
+the game decides whether they apply ([game-notes.md](game-notes.md#game-speed)).
+`patches/s4/speed.c` reports the map and the speed, `android/app/hud.c`
+draws the button with the launcher's kit and takes the fingers on it.
 
 While the keyboard is open, the picture moves up until the field sits
 above it, on Android 11 and later. The game reports its focused field

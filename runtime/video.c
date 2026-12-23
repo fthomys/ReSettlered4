@@ -240,6 +240,12 @@ void video_gui_test(bool (*on_gui)(int x, int y)) { gui_test = on_gui; }
 
 bool video_on_gui(int x, int y) { return gui_test && gui_test(x, y); }
 
+static int (*speed_source)(void);
+
+void video_speed_source(int (*speed)(void)) { speed_source = speed; }
+
+int video_game_speed(void) { return speed_source ? speed_source() : -1; }
+
 int video_display_modes(int (*sizes)[2], int max)
 {
 #ifdef __ANDROID__
@@ -472,8 +478,27 @@ static void draw_frame(SDL_Texture *t)
         SDL_RenderTexture(renderer, t, NULL, &at);
 }
 
+#ifdef __ANDROID__
+/* the speed button by the frame's top right corner, in window pixels; not while a field types */
+static void draw_hud(void)
+{
+    int speed = patch_on(P_SPEED_BUTTON) && text_field.w <= 0 ? video_game_speed() : -1;
+    float x, y, d = SDL_GetWindowPixelDensity(window);
+    if (speed < 0 || !SDL_RenderCoordinatesToWindow(renderer, pad.x + (float)mode_w, pad.y, &x, &y)) {
+        android_hud_draw(window, renderer, -1, 0, 0);
+        return;
+    }
+    SDL_SetRenderLogicalPresentation(renderer, 0, 0, SDL_LOGICAL_PRESENTATION_DISABLED);
+    android_hud_draw(window, renderer, speed, x * d, y * d);
+    fit_frame(true);
+}
+#endif
+
 static void present(void)
 {
+#ifdef __ANDROID__
+    draw_hud();
+#endif
     stats_draw();
     uint64_t t0 = host_time_us();
     SDL_RenderPresent(renderer);
@@ -856,6 +881,9 @@ void video_game_menu(void)
         return;
     }
     rt_log("the ReSettlered IV menu opens");
+#ifdef __ANDROID__
+    android_hud_detach();
+#endif
     SDL_SetRenderLogicalPresentation(renderer, 0, 0, SDL_LOGICAL_PRESENTATION_DISABLED);
     SDL_ShowCursor();
     launcher_game_menu(window, renderer, page_wait);
@@ -931,12 +959,13 @@ void video_pump(void)
 #ifdef __ANDROID__
         case SDL_EVENT_WINDOW_FOCUS_LOST:
             android_cancel_touch();
+            android_hud_cancel();
             break;
         case SDL_EVENT_FINGER_DOWN:
         case SDL_EVENT_FINGER_MOTION:
         case SDL_EVENT_FINGER_UP:
         case SDL_EVENT_FINGER_CANCELED:
-            if (!SDL_ConvertEventToRenderCoordinates(renderer, &e))
+            if (android_hud_touch(&e.tfinger) || !SDL_ConvertEventToRenderCoordinates(renderer, &e))
                 break;
             e.tfinger.x -= pad.x;
             e.tfinger.y += lift - pad.y;
