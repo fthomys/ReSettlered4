@@ -4,6 +4,20 @@ What changed for players in each release, built from the commits between
 the release tags. The packages are on the
 [releases page](https://github.com/fthomys/ReSettlered4/releases).
 
+## v1.2.6 (2026-12-23)
+
+- On Android a button at the top right of the map sets the game speed
+  while you play: a tap steps through 1x, 1.5x and 2x, as the number
+  pad's 1, 2 and 3 do on a PC. Hold it and let go to jump a minute
+  ahead, like F12
+  ([#19](https://github.com/fthomys/ReSettlered4/issues/19)). The button
+  is not shown in the menus, and **Speed button** under Patches turns it
+  off.
+- **Join Discord** in the launcher opens an invite to the server's
+  general channel.
+- Each release is announced on the Discord server. Only those who asked
+  for release pings get one.
+
 ## v1.2.5 (2026-12-16)
 
 - On Android every resolution in the game's graphics panel fills the
