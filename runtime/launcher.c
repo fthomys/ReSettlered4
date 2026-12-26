@@ -1693,9 +1693,24 @@ static void page_settings(void)
     if (sub_button(label))
         game_language_open = true;
     bool gpu = !patch_on(P_SOFTWARE_RENDER);
-    snprintf(label, sizeof label, tr(T_SET_RENDERER), tr(gpu ? T_RENDER_GPU : T_RENDER_SOFTWARE));
-    if (sub_button(label))
+#ifdef _WIN32
+    bool vulkan = settings_get(SET_GPU_DRIVER, GPU_DRIVER_AUTO) == GPU_DRIVER_VULKAN;
+    const char *api = vulkan ? "Vulkan" : "Direct3D 12";
+#elif defined __APPLE__
+    const char *api = "Metal";
+#else
+    const char *api = "Vulkan";
+#endif
+    snprintf(label, sizeof label, tr(T_SET_RENDERER), gpu ? api : tr(T_RENDER_SOFTWARE));
+    if (sub_button(label)) {
+#ifdef _WIN32
+        /* Direct3D 12, Vulkan, software */
+        settings_set(patch_defs[P_SOFTWARE_RENDER].key, gpu && vulkan);
+        settings_set(SET_GPU_DRIVER, gpu && !vulkan ? GPU_DRIVER_VULKAN : GPU_DRIVER_AUTO);
+#else
         settings_set(patch_defs[P_SOFTWARE_RENDER].key, gpu);
+#endif
+    }
     static const Text logs[] = {T_LOG_NORMAL, T_LOG_DETAILED, T_LOG_EVERYTHING};
     int log = settings_get(SET_LOG, 0);
     log = log < 0 || log > 2 ? 0 : log;

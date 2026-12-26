@@ -68,8 +68,7 @@ typedef enum {
     T_SEE_LOG,
     T_SETTINGS_TEXT,
     T_SET_LANGUAGE,         /* %s: the language's own name */
-    T_SET_RENDERER,         /* %s: T_RENDER_GPU or T_RENDER_SOFTWARE */
-    T_RENDER_GPU,
+    T_SET_RENDERER,         /* %s: the API's name or T_RENDER_SOFTWARE */
     T_RENDER_SOFTWARE,
     T_SET_LOG,              /* %s: T_LOG_NORMAL, T_LOG_DETAILED or T_LOG_EVERYTHING */
     T_SET_FPS,              /* %s: T_ON or T_OFF */

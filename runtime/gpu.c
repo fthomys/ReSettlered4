@@ -159,8 +159,15 @@ SDL_GPUDevice *gpu_device(void)
             return NULL;
         }
     }
-    device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV | SDL_GPU_SHADERFORMAT_DXBC | SDL_GPU_SHADERFORMAT_MSL,
-                                 false, NULL);
+    const SDL_GPUShaderFormat formats = SDL_GPU_SHADERFORMAT_SPIRV | SDL_GPU_SHADERFORMAT_DXBC |
+                                        SDL_GPU_SHADERFORMAT_MSL;
+    if (settings_get(SET_GPU_DRIVER, GPU_DRIVER_AUTO) == GPU_DRIVER_VULKAN) {
+        device = SDL_CreateGPUDevice(formats, false, "vulkan");
+        if (!device)
+            rt_log("no Vulkan device (%s), taking the default driver", SDL_GetError());
+    }
+    if (!device)
+        device = SDL_CreateGPUDevice(formats, false, NULL);
     if (!device) {
         rt_log("no GPU device: %s", SDL_GetError());
         return NULL;

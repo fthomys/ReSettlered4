@@ -100,6 +100,11 @@ enum { DISPLAY_FULLSCREEN, DISPLAY_BORDERLESS, DISPLAY_WINDOW };
  * the copy's own (patches/s4/language.c) */
 #define SET_GAME_LANGUAGE "game_language"
 
+/* the graphics driver under software_render off: SDL's own choice (Direct3D 12 on Windows) or
+ * Vulkan (gpu.c) */
+#define SET_GPU_DRIVER "gpu_driver"
+enum { GPU_DRIVER_AUTO, GPU_DRIVER_VULKAN };
+
 /* the frame rate and frame times in the game window's top left corner (video.c) */
 #define SET_SHOW_FPS "show_fps"
 /* the game window waits for the display's refresh, against tearing; on unless switched off (video.c) */

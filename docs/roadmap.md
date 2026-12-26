@@ -123,6 +123,8 @@ card is usable or `software_render` is on.
 - [X] More maps and missions on the card
 - [x] Texture uploads in the layout Direct3D 12 wants on Windows 10, so SDL
       does not copy them back out of upload memory
+- [x] Direct3D 12 or Vulkan on Windows, chosen in the launcher's Graphics-API
+      row (`gpu_driver`)
 - [ ] Does the game draw settlers between simulation ticks, or does a
       higher frame rate only smooth scrolling?
 

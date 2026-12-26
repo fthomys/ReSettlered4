@@ -191,8 +191,9 @@ Intel Mac yet.
   must hold `Exe/S4_Main.exe`.
 - "The faster code could not be built." means the game runs, only
   slower. Translating again under **Tools** tries once more.
-- If the game is slow or the picture is wrong, switch between graphics
-  card and software under **Settings**, **Drawing**.
+- If the game is slow or the picture is wrong, change **Graphics-API**
+  under **Settings**: on Windows from Direct3D 12 to Vulkan, then to
+  software; elsewhere to software.
 
 If it is none of these, see [Reporting problems](#reporting-problems).
 
