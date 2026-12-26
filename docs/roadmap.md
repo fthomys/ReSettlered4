@@ -121,6 +121,8 @@ card is usable or `software_render` is on.
 - [X] Metal confirmed as the drawing path on a Mac (the game runs there; the
       frame rate display names graphics card or software)
 - [X] More maps and missions on the card
+- [x] Texture uploads in the layout Direct3D 12 wants on Windows 10, so SDL
+      does not copy them back out of upload memory
 - [ ] Does the game draw settlers between simulation ticks, or does a
       higher frame rate only smooth scrolling?
 

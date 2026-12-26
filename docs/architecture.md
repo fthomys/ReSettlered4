@@ -260,10 +260,16 @@ primary on the card is presented by `video.c` through its renderer,
 which then runs on the same SDL_GPU device (`SDL_CreateGPURenderer`, only
 with `software_render` off). Textures are uploaded as RGBA8 through a
 table per format and colour key, and only the part changed since the
-last upload (locks, blits and `Load` mark it). `gpu.c` collects a frame's
-draws and records them into one command buffer, a copy pass and render
-passes each time a texture still in use must change, and submits at the
-present. The shaders (`runtime/shaders/`) are compiled ahead of time for
+last upload (locks, blits and `Load` mark it). Direct3D 12 without free
+row lengths (Windows 10) takes rows only at multiples of 256 bytes and
+textures at multiples of 512; SDL copies anything else back out of upload
+memory, which is uncached and slow to read. So on Direct3D 12 `gpu.c` pads
+the rows (`row_align`), and `video.c` makes the texture of a software frame
+(the menus) a multiple of 128 pixels wide. SDL 3.4's Metal ignores
+`pixels_per_row`, so elsewhere `gpu.c` leaves the rows packed. It
+collects a frame's draws and records them into one command buffer, a copy
+pass and render passes each time a texture still in use must change, and
+submits at the present. The shaders (`runtime/shaders/`) are compiled ahead of time for
 Vulkan, Direct3D 12 and Metal (`make shaders`).
 DirectSound (`dsound.c`) is a software device: buffers live in guest
 memory, so `Lock` returns pointers into them, and it reports no hardware

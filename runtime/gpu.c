@@ -122,6 +122,14 @@ static SDL_GPUGraphicsPipeline *pipeline(SDL_GPUShader *vs, SDL_GPUShader *fs, b
     return p;
 }
 
+/* Direct3D 12 on Windows 10 wants rows at multiples of 256 bytes and textures at multiples of 512, or SDL
+ * copies them back out of uncached upload memory. SDL 3.4's Metal takes no padded rows, so only there. */
+#define TEXTURE_ALIGN 512u
+static uint32_t row_align = 1;  /* pixels, a power of two */
+
+static uint32_t row_pixels(const Upload *u) { return ((uint32_t)u->w + row_align - 1) & ~(row_align - 1); }
+static uint32_t texture_offset(uint32_t off) { return (off + TEXTURE_ALIGN - 1) & ~(TEXTURE_ALIGN - 1); }
+
 /* The card draws the Direct3D path unless software_render is on or SDL_GPU finds no
  * card (old or virtual machines); then GfxEngine renders in software. Decided once. */
 bool render_on_gpu(void)
@@ -157,6 +165,8 @@ SDL_GPUDevice *gpu_device(void)
         rt_log("no GPU device: %s", SDL_GetError());
         return NULL;
     }
+    if (!strcmp(SDL_GetGPUDeviceDriver(device), "direct3d12"))
+        row_align = 64;
     SDL_GPUShader *vs = shader(tl_vert_spirv, sizeof tl_vert_spirv, tl_vert_msl, sizeof tl_vert_msl, tl_vert_dxbc,
                                sizeof tl_vert_dxbc, SDL_GPU_SHADERSTAGE_VERTEX, 0);
     SDL_GPUShader *fs = shader(tl_frag_spirv, sizeof tl_frag_spirv, tl_frag_msl, sizeof tl_frag_msl, tl_frag_dxbc,
@@ -287,7 +297,7 @@ static void record(void)
         fatal("GPU command buffer: %s", SDL_GetError());
     uint32_t vbytes = nverts * (uint32_t)sizeof *verts, tbytes = vbytes;
     for (uint32_t i = 0; i < nuploads; i++)
-        tbytes += (uint32_t)(uploads[i].w * uploads[i].h * 4);
+        tbytes += row_pixels(&uploads[i]) * (uint32_t)uploads[i].h * 4 + TEXTURE_ALIGN;
     if (voff + vbytes > vbuf_bytes) {
         /* a bigger buffer; the old one lives on until the card is done */
         if (vbuf)
@@ -316,9 +326,11 @@ static void record(void)
     memcpy(map + off, verts, vbytes);
     off += vbytes;
     for (uint32_t i = 0; i < nuploads; i++) {
-        size_t n = (size_t)uploads[i].w * uploads[i].h * 4;
-        memcpy(map + off, uploads[i].pixels, n);
-        off += (uint32_t)n;
+        const Upload *u = &uploads[i];
+        uint32_t pitch = row_pixels(u) * 4;
+        off = texture_offset(off);
+        for (int y = 0; y < u->h; y++, off += pitch)
+            memcpy(map + off, (const uint32_t *)u->pixels + (size_t)y * u->w, (size_t)u->w * 4);
     }
     SDL_UnmapGPUTransferBuffer(device, tbuf);
     SDL_GPUCopyPass *cp = SDL_BeginGPUCopyPass(cmd);
@@ -330,12 +342,13 @@ static void record(void)
     off = toff + vbytes;
     for (uint32_t i = 0; i < nuploads; i++) {
         Upload *u = &uploads[i];
-        SDL_GPUTextureTransferInfo src = {.transfer_buffer = tbuf, .offset = off, .pixels_per_row = (Uint32)u->w,
+        off = texture_offset(off);
+        SDL_GPUTextureTransferInfo src = {.transfer_buffer = tbuf, .offset = off, .pixels_per_row = row_pixels(u),
                                           .rows_per_layer = (Uint32)u->h};
         SDL_GPUTextureRegion dst = {.texture = u->tex->tex, .x = (Uint32)u->x, .y = (Uint32)u->y,
                                     .w = (Uint32)u->w, .h = (Uint32)u->h, .d = 1};
         SDL_UploadToGPUTexture(cp, &src, &dst, false);
-        off += (uint32_t)(u->w * u->h * 4);
+        off += row_pixels(u) * (uint32_t)u->h * 4;
         free(u->pixels);
     }
     SDL_EndGPUCopyPass(cp);

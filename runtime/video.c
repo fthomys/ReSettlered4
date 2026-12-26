@@ -474,8 +474,9 @@ static void draw_frame(SDL_Texture *t)
     SDL_FRect at = {pad.x, pad.y - lift, (float)mode_w, (float)mode_h};
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
     SDL_RenderClear(renderer);
+    SDL_FRect part = {0, 0, (float)tex_w, (float)tex_h};
     if (t)
-        SDL_RenderTexture(renderer, t, NULL, &at);
+        SDL_RenderTexture(renderer, t, t == texture ? &part : NULL, &at);
 }
 
 #ifdef __ANDROID__
@@ -584,14 +585,27 @@ void video_present_rgb565(uint32_t pixels, int pitch, int w, int h)
     if (!texture || tex_w != w || tex_h != h) {
         if (texture)
             SDL_DestroyTexture(texture);
-        texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGB565, SDL_TEXTUREACCESS_STREAMING, w, h);
+        /* rows of a multiple of 256 bytes, for the reason at gpu.c's row_align */
+        texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGB565, SDL_TEXTUREACCESS_STREAMING, (w + 127) & ~127, h);
         if (!texture)
             fatal("SDL texture: %s", SDL_GetError());
         SDL_SetTextureScaleMode(texture, PIXEL_SCALING);
         tex_w = w;
         tex_h = h;
     }
-    SDL_UpdateTexture(texture, NULL, last_frame, w * 2);
+    void *px;
+    int to;
+    if (!SDL_LockTexture(texture, NULL, &px, &to))
+        fatal("SDL texture: %s", SDL_GetError());
+    for (int y = 0; y < h; y++) {
+        const uint16_t *in = last_frame + (size_t)y * w;
+        uint16_t *out = (uint16_t *)((uint8_t *)px + (size_t)y * to);
+        memcpy(out, in, (size_t)w * 2);
+        /* scaling blends the last column with its neighbour */
+        if (w & 127)
+            out[w] = in[w - 1];
+    }
+    SDL_UnlockTexture(texture);
     draw_frame(texture);
     present();
     video_pump();
