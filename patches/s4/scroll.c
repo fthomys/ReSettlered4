@@ -47,4 +47,28 @@ MOD_HOOK(HOOK_DRAG_RELEASE)
     return grabbing() ? DRAG_DONE : 0;
 }
 
+#ifndef __ANDROID__
+/* Pending 2D pan from trackpad two-finger swipe (runtime/video.c), applied right
+ * before RenderFrame so it stays responsive even while the simulation is paused. */
+void scroll_apply_pan(void)
+{
+    int dx = 0, dy = 0;
+    if (!video_take_pan(&dx, &dy))
+        return;
+    uint32_t h = RD(MAP_HANDLER);
+    if (!h || !RD(GFX_OBJECT) || RB(h + MAP_WHEEL_LOCKED) ||
+        RB(h + MAP_DRAG_SCROLLING) || RB(h + MAP_DRAG_ZOOM))
+        return;
+    WD(h + MAP_CAMERA_X, (uint32_t)((int32_t)RD(h + MAP_CAMERA_X) + dx));
+    WD(h + MAP_CAMERA_Y, (uint32_t)((int32_t)RD(h + MAP_CAMERA_Y) + dy));
+    uint32_t eax = EAX, ecx = ECX, edx = EDX, lr = cpu.last_ret;
+    ECX = h;
+    guest_call(FN_MAP_UPDATE_CAMERA);
+    EAX = eax;
+    ECX = ecx;
+    EDX = edx;
+    cpu.last_ret = lr;
+}
+#endif
+
 MOD("drag_board", 0);

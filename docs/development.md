@@ -118,7 +118,7 @@ the game's artwork: look at them, never commit them. BMP to PNG:
 | `--exit-after MS` | leave after `MS` milliseconds |
 | `--click MS:X,Y` | left click at `X,Y` (display mode pixels) after `MS` ms; repeatable, works headless |
 | `--drag MS:X,Y:DX,DY` | press the right button at `X,Y`, move by `DX,DY` every 16 ms for a second, release |
-| `--wheel MS:X,Y:N` | move the pointer to `X,Y` and turn the wheel by `N` notches (positive away from the player) |
+| `--wheel MS:X,Y:N` | move the pointer to `X,Y` and turn the wheel by `N` notches (positive away from the player); `MS:X,Y:FX,FY` sends a 2D wheel or trackpad swipe |
 | `--type MS:TEXT` | type `TEXT` as key presses and `WM_CHAR`; `|` is Enter |
 | `--wav FILE` | also write the sound to `FILE` (48 kHz, 16-bit stereo) |
 | `--fps` | log the frames shown per second every five seconds |

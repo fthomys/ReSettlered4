@@ -322,6 +322,8 @@ bool video_has_window_modes(void);
  * drag holds the left button instead of scrolling the map */
 void video_gui_test(bool (*on_gui)(int x, int y));
 bool video_on_gui(int x, int y);
+/* pending 2D map pan in display mode pixels from trackpad two-finger swipe */
+bool video_take_pan(int *dx, int *dy);
 /* patches/s4/speed.c tells the game's speed value (1 to 3 by the number pad), -1 while no map
  * runs, for Android's speed button */
 void video_speed_source(int (*speed)(void));
@@ -354,6 +356,7 @@ void video_window_icon(struct SDL_Window *w);
 void video_add_click(unsigned ms, int x, int y);
 void video_add_drag(unsigned ms, int x, int y, int dx, int dy);
 void video_add_wheel(unsigned ms, int x, int y, int notches);
+void video_add_wheel_2d(unsigned ms, int x, int y, float fx, float fy);
 /* --type MS:TEXT: scripted typing for tests, '|' is Enter */
 void video_add_typing(unsigned ms, const char *text);
 

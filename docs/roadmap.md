@@ -222,6 +222,9 @@ card is usable or `software_render` is on.
       buttons) looked at
 - [x] Scrolling with the keyboard and the middle button
   - [ ] The arrow keys and the middle button with the game
+- [x] Two-finger swipe map panning (`trackpad_scroll`, on by default on
+      macOS, off on Windows and Linux) with native macOS scroll momentum
+      and trackpad pinch-to-zoom (`SDL_EVENT_PINCH_UPDATE`)
 - [x] Wheel zoom: `WM_MOUSEWHEEL` reaches the game's own zoom, 5 steps a
       notch; `wheel_zoom` lets parts of a notch zoom too, for a pinch on Android
   - [ ] The zoom on the graphics card, in a window and fullscreen; clicks,

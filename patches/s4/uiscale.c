@@ -94,6 +94,9 @@ MOD_REPLACE(FN_GFX_SET_VIEWPORT)
 /* the minimap's picture is a blit of its own, its rectangle set once at the program's start */
 MOD_REPLACE(FN_GFX_RENDER_FRAME)
 {
+#ifndef __ANDROID__
+    scroll_apply_pan();
+#endif
     int x = (int)RD(GFX_MINIMAP_CORNER), y = (int)RD(GFX_MINIMAP_CORNER + 4);
     WD(GFX_MINIMAP_RECT, (uint32_t)ui_scaled(x));
     WD(GFX_MINIMAP_RECT + 4, (uint32_t)ui_scaled(y));

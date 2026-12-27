@@ -112,6 +112,10 @@ static const char *const texts[T_COUNT] = {
     [T_PATCH_MIDDLE_SCROLL] = "Middle button grabs the map",
     [T_PATCH_MIDDLE_SCROLL_HINT] = "The middle button works like the right one: it "
         "grabs the map, and dragging scrolls.",
+    [T_PATCH_TRACKPAD_SCROLL] = "Two-finger swipe scrolls the map",
+    [T_PATCH_TRACKPAD_SCROLL_HINT] = "Swiping with two fingers on a trackpad or touchpad "
+        "pans the map in all directions; pinch or hold Ctrl/Cmd while scrolling to zoom. "
+        "Menus, lists and the side panel still scroll as usual.",
     [T_PATCH_SKIP_INTRO] = "Skip intro",
     [T_PATCH_SKIP_INTRO_HINT] = "No Ubisoft or Blue Byte logo and no opening cinematic: "
         "the game starts in the main menu.",

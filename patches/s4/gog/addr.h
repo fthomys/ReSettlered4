@@ -33,6 +33,15 @@
 #define HOOK_DRAG_RELEASE 004c8762       /* the pointer back to the press point */
 #define DRAG_DONE 0x4ca47du              /* the handler's common exit */
 
+/* the map handler's camera and scroll state (docs/game-notes.md, Window) */
+#define GFX_OBJECT 0xa32a08u             /* IGfxEngine pointer, 0 outside a frame */
+#define MAP_WHEEL_LOCKED 0x1eu
+#define MAP_CAMERA_X 0x34u
+#define MAP_CAMERA_Y 0x38u
+#define MAP_DRAG_SCROLLING 0xaau
+#define MAP_DRAG_ZOOM 0xabu
+#define FN_MAP_UPDATE_CAMERA 0x4ca8c0u   /* thiscall: clamps camera and sets scroll offsets */
+
 /* the map handler's zoom, thiscall (steps), ret 4: the triangle size grows or shrinks by
  * 20000 (16.16 pixels) a step within 14 and 72 pixels, the camera with it */
 #define FN_ZOOM_IN 004ca6c0

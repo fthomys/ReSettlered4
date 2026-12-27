@@ -118,7 +118,7 @@ static void usage(void)
             "  --click MS:X,Y  left click at X,Y after MS milliseconds (for tests, repeatable)\n"
             "  --drag MS:X,Y:DX,DY  hold the right button at X,Y and move by DX,DY every 16 ms\n"
             "                  for a second (for tests, repeatable)\n"
-            "  --wheel MS:X,Y:N  N notches of the mouse wheel at X,Y (for tests, repeatable)\n"
+            "  --wheel MS:X,Y:N  N notches of the mouse wheel at X,Y, or FX,FY for a 2D swipe\n"
             "  --type MS:TEXT type TEXT after MS milliseconds, '|' is Enter (for tests, repeatable)\n"
             "  --wav FILE      also write the sound to FILE (WAV, for tests)\n"
             "  --display N     open the window on display N (1 is the first SDL lists)\n"
@@ -247,10 +247,17 @@ static int run(int argc, char **argv)
             video_add_drag(ms, x, y, dx, dy);
         } else if (!strcmp(a, "--wheel") && i + 1 < argc) {
             unsigned ms;
-            int x, y, n;
-            if (sscanf(argv[++i], "%u:%d,%d:%d", &ms, &x, &y, &n) != 4)
-                usage();
-            video_add_wheel(ms, x, y, n);
+            int x, y;
+            float fx, fy;
+            if (sscanf(argv[i + 1], "%u:%d,%d:%f,%f", &ms, &x, &y, &fx, &fy) == 5) {
+                i++;
+                video_add_wheel_2d(ms, x, y, fx, fy);
+            } else {
+                int n;
+                if (sscanf(argv[++i], "%u:%d,%d:%d", &ms, &x, &y, &n) != 4)
+                    usage();
+                video_add_wheel(ms, x, y, n);
+            }
         } else if (!strcmp(a, "--type") && i + 1 < argc) {
             char *colon = strchr(argv[++i], ':');
             if (!colon)

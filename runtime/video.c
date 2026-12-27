@@ -1,6 +1,7 @@
 /* The SDL3 window showing what the game presents through DirectDraw, called from the
  * guest thread; its renderer shares the Direct3D path's SDL_GPU device if there is one. */
 #include <SDL3/SDL.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -35,6 +36,8 @@ static float lift;
 /* Android: frame pixels left of and above the frame, a camera cutout's strip kept black */
 static SDL_FPoint pad;
 static bool (*gui_test)(int x, int y);
+static int pending_pan_x, pending_pan_y;
+static float pan_acc_x, pan_acc_y, pinch_acc;
 static void fit_frame(bool again);
 static SDL_Texture *gpu_view;           /* last_gpu wrapped for the renderer */
 static GpuTex *gpu_view_of;
@@ -240,6 +243,16 @@ void video_gui_test(bool (*on_gui)(int x, int y)) { gui_test = on_gui; }
 
 bool video_on_gui(int x, int y) { return gui_test && gui_test(x, y); }
 
+bool video_take_pan(int *dx, int *dy)
+{
+    if (!pending_pan_x && !pending_pan_y)
+        return false;
+    *dx = pending_pan_x;
+    *dy = pending_pan_y;
+    pending_pan_x = pending_pan_y = 0;
+    return true;
+}
+
 static int (*speed_source)(void);
 
 void video_speed_source(int (*speed)(void)) { speed_source = speed; }
@@ -288,6 +301,10 @@ void video_set_mode(int w, int h)
     if (!window) {
         SDL_SetHint(SDL_HINT_APP_NAME, "ReSettlered IV");
         SDL_SetHint(SDL_HINT_APP_ID, "resettlered4");
+#ifdef __APPLE__
+        if (patch_on(P_TRACKPAD_SCROLL))
+            SDL_SetHint(SDL_HINT_MAC_SCROLL_MOMENTUM, "1");
+#endif
         if (!SDL_Init(SDL_INIT_VIDEO))
             fatal("SDL_Init: %s", SDL_GetError());
         SDL_DisplayID display = window_display();
@@ -716,21 +733,84 @@ static void run_drags(void)
     }
 }
 
-/* --wheel MS:X,Y:N: the pointer to X,Y, then N notches of the wheel */
+/* --wheel MS:X,Y:N or MS:X,Y:FX,FY: pointer to X,Y, then notches or a 2D swipe */
 typedef struct {
     unsigned ms;
     int x, y, notches;
-    bool done;
+    float fx, fy;
+    bool two_d, done;
 } Wheel;
 
 static Wheel wheels[MAX_CLICKS];
 static int nwheels;
 
+#ifndef __ANDROID__
+static float pan_scale(void)
+{
+    float ratio = 1.0f;
+    if (window && mode_w > 0 && mode_h > 0) {
+        int ww = 0, wh = 0;
+        if (SDL_GetWindowSize(window, &ww, &wh) && ww > 0 && wh > 0) {
+            float rx = (float)mode_w / (float)ww;
+            float ry = (float)mode_h / (float)wh;
+            ratio = rx > ry ? rx : ry;
+        }
+    }
+#ifdef __APPLE__
+    /* SDL's Cocoa backend divides NSEvent scrollingDelta points by 10. */
+    return 10.0f * ratio;
+#else
+    return 48.0f * ratio;
+#endif
+}
+#endif
+
+static void handle_wheel(int cx, int cy, float wx, float wy, bool flipped, bool zoom_mod)
+{
+#ifndef __ANDROID__
+    if (patch_on(P_TRACKPAD_SCROLL) && !zoom_mod && !video_on_gui(cx, cy)) {
+        float scale = pan_scale();
+        /* SDL wheel x is positive right, y positive up; camera x grows right, y down.
+         * Keep SDL's FLIPPED sign so macOS natural scrolling moves the map with the fingers. */
+        pan_acc_x += wx * scale;
+        pan_acc_y -= wy * scale;
+        int dx = (int)pan_acc_x, dy = (int)pan_acc_y;
+        if (dx || dy) {
+            pan_acc_x -= (float)dx;
+            pan_acc_y -= (float)dy;
+            pending_pan_x += dx;
+            pending_pan_y += dy;
+        }
+        return;
+    }
+#else
+    (void)cx;
+    (void)cy;
+    (void)wx;
+    (void)zoom_mod;
+#endif
+    /* whole notches; touchpads deliver fractions */
+    static float acc;
+    acc += flipped ? -wy : wy;
+    int notches = (int)acc;
+    if (notches) {
+        acc -= (float)notches;
+        window_mouse_wheel(notches);
+    }
+}
+
 void video_add_wheel(unsigned ms, int x, int y, int notches)
 {
     if (nwheels == MAX_CLICKS)
         fatal("more than %d --wheel options", MAX_CLICKS);
-    wheels[nwheels++] = (Wheel){ms, x, y, notches, false};
+    wheels[nwheels++] = (Wheel){ms, x, y, notches, 0, 0, false, false};
+}
+
+void video_add_wheel_2d(unsigned ms, int x, int y, float fx, float fy)
+{
+    if (nwheels == MAX_CLICKS)
+        fatal("more than %d --wheel options", MAX_CLICKS);
+    wheels[nwheels++] = (Wheel){ms, x, y, 0, fx, fy, true, false};
 }
 
 static void run_wheels(void)
@@ -739,9 +819,15 @@ static void run_wheels(void)
     for (int i = 0; i < nwheels; i++) {
         Wheel *w = &wheels[i];
         if (!w->done && now >= w->ms) {
-            rt_log("--wheel %u:%d,%d:%d", w->ms, w->x, w->y, w->notches);
-            window_mouse_move(w->x, w->y);
-            window_mouse_wheel(w->notches);
+            if (w->two_d) {
+                rt_log("--wheel %u:%d,%d:%.2f,%.2f", w->ms, w->x, w->y, w->fx, w->fy);
+                window_mouse_move(w->x, w->y);
+                handle_wheel(w->x, w->y, w->fx, w->fy, false, false);
+            } else {
+                rt_log("--wheel %u:%d,%d:%d", w->ms, w->x, w->y, w->notches);
+                window_mouse_move(w->x, w->y);
+                window_mouse_wheel(w->notches);
+            }
             w->done = true;
         }
     }
@@ -970,11 +1056,14 @@ void video_pump(void)
             continue;
 #endif
         switch (e.type) {
-#ifdef __ANDROID__
         case SDL_EVENT_WINDOW_FOCUS_LOST:
+            pan_acc_x = pan_acc_y = pinch_acc = 0.0f;
+#ifdef __ANDROID__
             android_cancel_touch();
             android_hud_cancel();
+#endif
             break;
+#ifdef __ANDROID__
         case SDL_EVENT_FINGER_DOWN:
         case SDL_EVENT_FINGER_MOTION:
         case SDL_EVENT_FINGER_UP:
@@ -1032,16 +1121,46 @@ void video_pump(void)
             break;
         }
         case SDL_EVENT_MOUSE_WHEEL: {
-            /* whole notches; touchpads deliver fractions */
-            static float acc;
-            acc += e.wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? -e.wheel.y : e.wheel.y;
-            int notches = (int)acc;
-            if (notches) {
-                acc -= (float)notches;
-                window_mouse_wheel(notches);
+            int cx, cy;
+            if (renderer && SDL_ConvertEventToRenderCoordinates(renderer, &e)) {
+                cx = clamp_i((int)(e.wheel.mouse_x - pad.x), mode_w);
+                cy = clamp_i((int)(e.wheel.mouse_y + lift - pad.y), mode_h);
+            } else {
+                window_cursor(&cx, &cy);
+            }
+            bool zoom_mod = (SDL_GetModState() & (SDL_KMOD_CTRL | SDL_KMOD_GUI)) != 0;
+            handle_wheel(cx, cy, e.wheel.x, e.wheel.y, e.wheel.direction == SDL_MOUSEWHEEL_FLIPPED, zoom_mod);
+            break;
+        }
+#if SDL_VERSION_ATLEAST(3, 4, 0) && !defined(__ANDROID__)
+        case SDL_EVENT_PINCH_BEGIN:
+        case SDL_EVENT_PINCH_END:
+            pinch_acc = 0.0f;
+            break;
+        case SDL_EVENT_PINCH_UPDATE: {
+            int cx, cy;
+            window_cursor(&cx, &cy);
+            if (e.pinch.scale <= 0.0f || video_on_gui(cx, cy))
+                break;
+            /* S4's zoom spans 190 steps (14 to 72 px); 2400 delta units per ln(scale)
+             * maps a 2x pinch to about 70 steps, matching the fingers' spread. */
+            pinch_acc += logf(e.pinch.scale) * 2400.0f;
+            if (patch_on(P_WHEEL_ZOOM)) {
+                int delta = (int)pinch_acc;
+                if (delta) {
+                    pinch_acc -= (float)delta;
+                    window_wheel_delta(delta);
+                }
+            } else {
+                int notches = (int)(pinch_acc / 120.0f);
+                if (notches) {
+                    pinch_acc -= (float)notches * 120.0f;
+                    window_mouse_wheel(notches);
+                }
             }
             break;
         }
+#endif
         default:
             break;
         }
