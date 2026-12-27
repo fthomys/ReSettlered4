@@ -338,10 +338,15 @@ then due `WM_TIMER`s. A window has no frame: its client area is the
 whole window. Mouse motion and buttons from SDL become `WM_MOUSEMOVE`
 and the button messages, in display mode pixels, sent as Windows does to
 the window with the capture or else the visible top-level window under
-the pointer. The wheel becomes `WM_MOUSEWHEEL` in whole notches of 120
+the pointer. Over the map, with `trackpad_scroll` on (default on macOS,
+off on Windows and Linux) and neither Ctrl nor Cmd held, SDL's 2D wheel
+events pan the camera directly before `RenderFrame` (`video_take_pan`
+and `scroll_apply_pan`, with `SDL_HINT_MAC_SCROLL_MOMENTUM` on macOS);
+otherwise the wheel becomes `WM_MOUSEWHEEL` in whole notches of 120
 (fractions from touchpads add up, since the game's lists scroll a line
-per message) to the main window, with the pointer in screen pixels; a
-pinch on Android sends smaller deltas ([android.md](android.md#controls)). The queue holds one pending `WM_MOUSEMOVE` per window with
+per message) to the main window, with the pointer in screen pixels. A
+trackpad pinch (`SDL_EVENT_PINCH_UPDATE`, SDL 3.4+) or an Android pinch
+sends smaller deltas ([android.md](android.md#controls)). The queue holds one pending `WM_MOUSEMOVE` per window with
 the latest position, as Windows does. The game's window stays hidden until DirectDraw's exclusive
 fullscreen `SetDisplayMode` makes it cover the screen and shows it
 (`window_cover_screen`), as the real DirectDraw does. Keys become
@@ -487,6 +492,7 @@ chosen where the code sets its own.
 | `window.c` | `keyboard_scroll` | on | while an arrow key is held, the pointer the game sees sits at the screen edge, so its own scrolling at the screen border runs; the host pointer stays where it is, and the pointer goes back when the key is released (`runtime/win32/window.c`) |
 | `ddraw.c` | `sharp_scaling` | on | a stretched `Blt` that enlarges a surface the CPU owns (the GUI above 100 %, the minimap's picture) as sharp bilinear, kept per surface and computed again where it changed ([graphics.md](graphics.md#the-interface-size)); off, nearest neighbour (`runtime/win32/ddraw.c`) |
 | `window.c` | `middle_scroll` | on | the middle button sends the right button's messages, so it grabs the map like the right one, with `drag_scroll` and `drag_board` (`runtime/win32/window.c`) |
+| `scroll.c` | `trackpad_scroll` | on (macOS), off (Windows, Linux) | two-finger swipe on a trackpad or touchpad (`SDL_EVENT_MOUSE_WHEEL` over the map, without Ctrl/Cmd) accumulates 2D camera offsets (`video_take_pan`) applied via `f_004ca8c0` before `RenderFrame`, with native scroll momentum on macOS (`SDL_HINT_MAC_SCROLL_MOMENTUM`); trackpad pinch (`SDL_EVENT_PINCH_UPDATE`) and Ctrl/Cmd+scroll zoom smoothly, and menus, lists and the side panel keep normal scrolling (`runtime/video.c`, `patches/s4/scroll.c`) |
 | `objects.c` | `no_render_mix` | always on | with the landscape on the card the objects go there too (the objects bit of the render flags, hook at 0x4ec3ec); the game writes the flags back into its settings, so `GameSettings.cfg` and the options show it. Without it a fresh data folder would start in the game's own mix, which reads every frame back from the card |
 | `display.c` | `modern_display` | always on | the in-game graphics panel (dialog 0x24 of the GUI set) rebuilt in a copy of the set (hook at 0x4c6333): three rows of the monitor's sizes with arrows, fullscreen, borderless or window, one renderer switch, texture quality, filtering, Apply; its labels, refresh and clicks (`f_00565150`, `f_00564dd0`, hook at 0x565446). Apply writes `display_width`, `display_height`, `display_mode` to `settings.ini` and `Screenmode = 3`; GfxEngine's mode 3 becomes that size when a map starts (hook at 0x18c106c7 in GfxEngine), the display mode is shown at once (`runtime/video.c`). Without a chosen size mode 3 is the monitor's own mode (`video_desktop_size`), and a new data folder starts in it (`f_004e74f0` replaced; the game's default is 800x600). On Android the sizes fill the screen and the display mode is left out ([graphics.md](graphics.md#on-android)). The side panel's small view is cut to the screen, so a wide short size no longer blits it off-screen and rebuilds the engine every frame |
 | `uiscale.c` | `ui_scale` | 100 | the in-game GUI at 100 to 200 % over a map at the screen's size ([graphics.md](graphics.md#the-interface-size)) |

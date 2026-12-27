@@ -11,6 +11,9 @@ typedef enum {
     P_DRAG_BOARD,
     P_KEYBOARD_SCROLL,
     P_MIDDLE_SCROLL,
+#ifndef __ANDROID__
+    P_TRACKPAD_SCROLL,
+#endif
     P_SKIP_INTRO,
     P_WHEEL_ZOOM,
     P_WHOLE_PANEL,
@@ -37,6 +40,14 @@ typedef struct {
     bool at_start;              /* read only as the game starts: switched in the game, it needs a restart */
 } PatchDef;
 
+#ifndef __ANDROID__
+#ifdef __APPLE__
+#define DEFAULT_TRACKPAD_SCROLL 1
+#else
+#define DEFAULT_TRACKPAD_SCROLL 0
+#endif
+#endif
+
 static const PatchDef patch_defs[P_COUNT] = {
     /* the game's own software renderer for landscape and objects; off, the card draws
      * the Direct3D path when SDL_GPU finds one (patches/s4/render.c) */
@@ -53,6 +64,11 @@ static const PatchDef patch_defs[P_COUNT] = {
     /* the middle button sends the right button's messages, so it grabs the map
      * like the right one (runtime/win32/window.c) */
     [P_MIDDLE_SCROLL] = {"middle_scroll", 1, PATCH_COMFORT},
+#ifndef __ANDROID__
+    /* two-finger swipe on a trackpad or touchpad pans the map in 2D; pinch or
+     * Ctrl/Cmd and scroll zooms (runtime/video.c, patches/s4/scroll.c) */
+    [P_TRACKPAD_SCROLL] = {"trackpad_scroll", DEFAULT_TRACKPAD_SCROLL, PATCH_COMFORT},
+#endif
     /* none of the startup videos (both logos and S4.bik), straight to the
      * main menu (patches/s4/intro.c) */
     [P_SKIP_INTRO] = {"skip_intro", 0, PATCH_COMFORT, true},
@@ -133,6 +149,11 @@ PanelPointer panel_pointer(uint32_t event, int x, int *y);
 int panel_bar_width(void);
 int panel_shown_y(uint32_t dialog_type, int y);
 int panel_pointer_shift(void);
+
+/* patches/s4/scroll.c for uiscale.c: pending trackpad swipe pan applied before RenderFrame */
+#ifndef __ANDROID__
+void scroll_apply_pan(void);
+#endif
 
 static inline int patch_get(PatchId p) { return settings_get(patch_defs[p].key, patch_defs[p].fallback); }
 static inline bool patch_on(PatchId p) { return patch_get(p) != 0; }

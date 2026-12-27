@@ -113,6 +113,10 @@ static const char *const texts[T_COUNT] = {
     [T_PATCH_MIDDLE_SCROLL] = "Il tasto centrale afferra la mappa",
     [T_PATCH_MIDDLE_SCROLL_HINT] = "Il tasto centrale funziona come il destro: afferra "
         "la mappa e trascinandolo si scorre.",
+    [T_PATCH_TRACKPAD_SCROLL] = "Lo scorrimento a due dita muove la mappa",
+    [T_PATCH_TRACKPAD_SCROLL_HINT] = "Scorrere con due dita su un trackpad o touchpad "
+        "sposta la mappa in ogni direzione; lo zoom funziona pizzicando o con Ctrl/Cmd e "
+        "scorrimento. Menu, elenchi e pannello laterale scorrono come al solito.",
     [T_PATCH_SKIP_INTRO] = "Salta l'intro",
     [T_PATCH_SKIP_INTRO_HINT] = "Nessun logo Ubisoft o Blue Byte e nessun filmato iniziale: "
         "il gioco parte dal menu principale.",

@@ -115,6 +115,10 @@ static const char *const texts[T_COUNT] = {
     [T_PATCH_MIDDLE_SCROLL] = "Mittlere Maustaste greift die Karte",
     [T_PATCH_MIDDLE_SCROLL_HINT] = "Die mittlere Maustaste wirkt wie die rechte: Sie "
         "greift die Karte, und Ziehen scrollt.",
+    [T_PATCH_TRACKPAD_SCROLL] = "Zwei-Finger-Wischen scrollt die Karte",
+    [T_PATCH_TRACKPAD_SCROLL_HINT] = "Wischen mit zwei Fingern auf einem Trackpad oder Touchpad "
+        "verschiebt die Karte in alle Richtungen; Zoomen geht per Pinch oder mit Strg/Cmd und "
+        "Scrollen. Menüs, Listen und die Seitenleiste scrollen weiter wie gewohnt.",
     [T_PATCH_SKIP_INTRO] = "Intro überspringen",
     [T_PATCH_SKIP_INTRO_HINT] = "Keine Logos von Ubisoft und Blue Byte, kein Vorspann: "
         "Das Spiel startet im Hauptmenü.",

@@ -93,6 +93,10 @@
   scrolling at the screen's border on.
 - The arrow keys scroll the map, and the middle button grabs it like the
   right one.
+- Two-finger swipe on a trackpad or touchpad pans the map in all
+  directions (on by default on macOS, switchable on Windows and Linux);
+  pinch or hold Ctrl/Cmd while scrolling to zoom, while menus, lists and
+  the side panel still scroll as usual.
 - On Android a pinch zooms the map without steps, in the game's own zoom
   steps, and tapping a text field such as a save's name opens the
   keyboard, with the picture moved up so the field stays in sight. A
